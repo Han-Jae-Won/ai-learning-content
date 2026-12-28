@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 크리에이터 아카데미 : 7주 완성 챌린지 | K-MOOC 홍보 미니게임</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cau-blue: #003876;
+      --sky-accent: #0ea5e9;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 82%, rgba(0, 56, 118, 0.16), transparent 38%),
+        linear-gradient(135deg, #f0f6fc 0%, #e6eef8 50%, #f8fafc 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Surface */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 18px 40px -15px rgba(0, 56, 118, 0.14), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    /* 3D Bubble / Game Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #003876 0%, #0263c7 100%);
+      box-shadow: 0 6px 0 #00234d, 0 12px 24px -6px rgba(0, 56, 118, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #00234d, 0 16px 28px -6px rgba(0, 56, 118, 0.5);
+    }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #00234d, 0 4px 10px -2px rgba(0, 56, 118, 0.35);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #003876;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: all 0.12s ease;
+    }
+    .btn-secondary:hover {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+      transform: translateY(-1px);
+    }
+    .btn-secondary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+    }
+
+    .anim-enter { animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .anim-shake { animation: shake 0.38s ease-in-out; }
+    .anim-pop { animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .anim-pulse-glow { animation: pulseGlow 2s infinite; }
+
+    /* Draggable / Selectable Card */
+    .classify-card {
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .classify-card:active {
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
+
+    .basket-btn {
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .basket-btn:hover, .basket-btn.drag-over {
+      transform: translateY(-4px) scale(1.02);
+      border-color: #0ea5e9;
+      background-color: #f0f9ff;
+      box-shadow: 0 12px 24px -8px rgba(14, 165, 233, 0.35);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Certificate Gradient Border */
+    .cert-frame {
+      background: linear-gradient(135deg, #003876 0%, #0ea5e9 50%, #10b981 100%);
+      padding: 4px;
+      border-radius: 24px;
+    }
+    .cert-inner {
+      background:
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.08), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 40%),
+        #ffffff;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start pb-10">
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sticky Top HUD (Hidden on Intro, shown during gameplay/result) -->
+  <header id="game-hud" class="hidden sticky top-0 z-40 w-full bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Stage Indicator -->
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="hud-stage-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#003876] text-white whitespace-nowrap">
+          STAGE 1
+        </span>
+        <span id="hud-stage-title" class="hidden sm:inline text-sm font-bold text-slate-700 truncate">
+          AI 학습 원리 분류 팩토리
+        </span>
+      </div>
+
+      <!-- Metrics: Score, Combo, Hearts, Sound -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Combo Badge -->
+        <span id="hud-combo" class="hidden items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-700 border border-amber-300 anim-pop">
+          🔥 0 COMBO
+        </span>
+        <!-- XP Score -->
+        <div class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl">
+          <span class="text-xs font-bold text-sky-600">XP</span>
+          <span id="hud-score" class="text-sm font-black text-[#003876] tabular-nums">0</span>
+        </div>
+        <!-- Hearts -->
+        <div id="hud-hearts" class="flex items-center gap-0.5 text-base sm:text-lg" aria-label="남은 생명력">
+          <span>❤️</span><span>❤️</span><span>❤️</span>
+        </div>
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="p-1.5 sm:p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition text-sm font-bold" title="효과음 켜기/끄기">
+          🔊
+        </button>
+      </div>
+    </div>
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-200">
+      <div id="hud-progress" class="h-full bg-gradient-to-r from-[#003876] via-[#0ea5e9] to-[#10b981] transition-all duration-300" style="width: 10%"></div>
+    </div>
+  </header>
+
+  <!-- Main App Container -->
+  <main class="w-full max-w-4xl mx-auto px-3 sm:px-5 pt-5 sm:pt-8 flex-1 flex flex-col">
+
+    <!-- =========================================================
+         SCREEN 1: INTRO / TITLE
+    ========================================================== -->
+    <section id="screen-intro" class="anim-enter flex flex-col items-center text-center my-auto">
+      <!-- Top Sound Toggle on Intro -->
+      <div class="w-full flex justify-end mb-2">
+        <button type="button" onclick="toggleSound()" class="sound-label-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-slate-200 text-xs font-bold text-slate-600 hover:bg-white shadow-sm transition">
+          <span class="sound-icon">🔊</span> <span class="sound-text">효과음 ON</span>
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-10 w-full relative overflow-hidden">
+        <!-- Decorative Top Accent Strip -->
+        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#003876] via-[#0ea5e9] to-[#10b981]"></div>
+
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-[#003876] text-xs sm:text-sm font-extrabold mb-4">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          중앙대학교 K-MOOC · AI 기반 학습 콘텐츠 개발
+        </div>
+
+        <!-- Hero Icon (Inline SVG) -->
+        <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[#003876] to-[#0ea5e9] flex items-center justify-center shadow-lg anim-float">
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 text-white" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="14" y="20" width="36" height="28" rx="8" fill="rgba(255,255,255,0.15)" />
+            <circle cx="25" cy="34" r="3.5" fill="white" />
+            <circle cx="39" cy="34" r="3.5" fill="white" />
+            <path d="M27 42h10" />
+            <path d="M32 10v10" />
+            <circle cx="32" cy="8" r="3" fill="#f59e0b" stroke="none" />
+            <path d="M8 34h6M50 34h6" />
+          </svg>
+        </div>
+
+        <!-- Main Title -->
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-[#003876] leading-tight mb-3">
+          AI 크리에이터 아카데미
+          <span class="block text-xl sm:text-2xl font-extrabold text-sky-600 mt-1">
+            : 7주 완성 챌린지 🚀
+          </span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed mb-7">
+          신임 교사·학습 디자이너가 되어 <strong>1주차~7주차 커리큘럼</strong>을 3개의 미니게임으로 체험하세요!<br class="hidden sm:inline" />
+          AI 원리 분류부터 수업 도구 매칭, 윤리·저작권 판단까지 완료하고 <strong>‘AI 콘텐츠 마스터’</strong> 인증서를 받아보세요.
+        </p>
+
+        <!-- 3 Stage Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8 text-left">
+          <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 hover:border-sky-300 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🏭</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-[#003876]">1~2주차</span>
+            </div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">AI 원리 분류 팩토리</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">제한시간 45초! 사례 카드를 지도·비지도·강화학습 바구니로 빠르게 분류</p>
+          </div>
+          <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 hover:border-emerald-300 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🎨</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">3~6주차</span>
+            </div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">AI 도구 매칭 스튜디오</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">수업 미션에 딱 맞는 Gamma, Padlet, Book Creator, Vrew·Suno 도구 선택</p>
+          </div>
+          <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 hover:border-amber-300 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">🛡️</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">7주차</span>
+            </div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">윤리·저작권 가디언즈</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">실제 수업·영상 제작 상황에서 올바른 AI 윤리·저작권 판단 OX 스피드 퀴즈</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <button type="button" onclick="startGame()" class="btn-primary anim-pulse-glow w-full sm:w-auto px-8 py-4 rounded-2xl text-white font-extrabold text-base sm:text-lg flex items-center justify-center gap-2">
+            <span>챌린지 시작하기</span>
+            <span>➔</span>
+          </button>
+          <button type="button" onclick="openCurriculumModal()" class="btn-secondary w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>📚 강좌 커리큘럼 미리보기</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 mt-6">
+          2026 AI 플레이 콘텐츠 제작 공모전 출품작 · PC 및 모바일 최적화
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: STAGE 1 - AI 원리 분류 팩토리
+    ========================================================== -->
+    <section id="screen-stage1" class="hidden anim-enter flex flex-col gap-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-extrabold text-sky-600 uppercase tracking-wider">Stage 1 · 1~2주차 체험</span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#003876]">🏭 AI 학습 원리 분류 팩토리</h2>
+          </div>
+          <!-- Timer Pill -->
+          <div class="flex items-center gap-2 bg-rose-50 border border-rose-200 px-3.5 py-1.5 rounded-2xl">
+            <span class="text-sm">⏱️</span>
+            <span id="s1-timer" class="text-lg font-black text-rose-600 tabular-nums">45s</span>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+          아래 카드를 <strong>알맞은 AI 학습 방식 바구니</strong>로 <strong>드래그</strong>하거나 바구니를 <strong>클릭(터치)</strong>하여 분류하세요!
+          <span id="s1-counter" class="inline-block ml-1 font-extrabold text-[#003876]">(1 / 6)</span>
+        </p>
+
+        <!-- Active Card Area -->
+        <div class="bg-slate-100/80 border-2 border-dashed border-slate-300 rounded-2xl p-5 sm:p-8 flex flex-col items-center justify-center min-h-[175px] mb-5 relative">
+          <div id="s1-card" draggable="true" class="classify-card w-full max-w-md bg-white border-2 border-sky-200 rounded-2xl p-5 shadow-md text-center">
+            <div id="s1-card-emoji" class="text-4xl mb-2">🎨</div>
+            <div id="s1-card-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-bold mb-2">사례 카드 #1</div>
+            <p id="s1-card-text" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">
+              수많은 낙서와 정답 라벨로 그림 맞히기
+            </p>
+            <p id="s1-card-hint" class="text-xs text-slate-400 mt-1.5">카드를 드래그하거나 아래 바구니를 탭하세요</p>
+          </div>
+        </div>
+
+        <!-- 3 Classification Baskets -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button type="button" data-type="supervised" onclick="handleStage1Answer('supervised')" class="basket-btn rounded-2xl p-4 bg-white border-2 border-blue-200 text-left flex sm:flex-col items-center sm:text-center gap-3 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-blue-100 text-[#003876] flex items-center justify-center text-2xl shrink-0">🏷️</div>
+            <div>
+              <div class="font-black text-[#003876] text-sm sm:text-base">지도학습</div>
+              <div class="text-[11px] text-slate-500 font-medium mt-0.5">Quick, Draw! · Teachable Machine</div>
+            </div>
+          </button>
+
+          <button type="button" data-type="unsupervised" onclick="handleStage1Answer('unsupervised')" class="basket-btn rounded-2xl p-4 bg-white border-2 border-emerald-200 text-left flex sm:flex-col items-center sm:text-center gap-3 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">🧩</div>
+            <div>
+              <div class="font-black text-emerald-700 text-sm sm:text-base">비지도학습</div>
+              <div class="text-[11px] text-slate-500 font-medium mt-0.5">정답 없이 패턴·유사성 파악</div>
+            </div>
+          </button>
+
+          <button type="button" data-type="reinforcement" onclick="handleStage1Answer('reinforcement')" class="basket-btn rounded-2xl p-4 bg-white border-2 border-amber-200 text-left flex sm:flex-col items-center sm:text-center gap-3 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0">🏆</div>
+            <div>
+              <div class="font-black text-amber-700 text-sm sm:text-base">강화학습</div>
+              <div class="text-[11px] text-slate-500 font-medium mt-0.5">보상 최대화 · 시행착오 학습</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: STAGE 2 - 수업 단계별 AI 도구 매칭 스튜디오
+    ========================================================== -->
+    <section id="screen-stage2" class="hidden anim-enter flex flex-col gap-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-xs font-extrabold text-emerald-600 uppercase tracking-wider">Stage 2 · 3~6주차 체험</span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#003876]">🎨 수업 단계별 AI 도구 매칭 스튜디오</h2>
+          </div>
+          <span id="s2-counter" class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">
+            미션 1 / 5
+          </span>
+        </div>
+
+        <!-- Mission Box -->
+        <div class="bg-gradient-to-br from-[#003876] to-[#0b4f9c] text-white rounded-2xl p-5 sm:p-6 mb-5 shadow-md">
+          <div class="flex items-center gap-2 mb-2">
+            <span id="s2-week-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-sky-100 text-[11px] font-bold">3주차 미션</span>
+            <span id="s2-phase-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400/90 text-slate-900 text-[11px] font-extrabold">수업 준비</span>
+          </div>
+          <p id="s2-mission-text" class="text-base sm:text-xl font-extrabold leading-relaxed">
+            수업 발표자료 요약 및 슬라이드 구조를 자동으로 생성하고 싶어요!
+          </p>
+        </div>
+
+        <!-- 4 Tool Choice Cards -->
+        <div id="s2-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: STAGE 3 - AI 윤리·저작권 가디언즈 (OX 스피드 퀴즈)
+    ========================================================== -->
+    <section id="screen-stage3" class="hidden anim-enter flex flex-col gap-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-7 text-center">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 text-left">
+          <div>
+            <span class="text-xs font-extrabold text-amber-600 uppercase tracking-wider">Stage 3 · 7주차 체험</span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#003876]">🛡️ AI 윤리·저작권 가디언즈</h2>
+          </div>
+          <span id="s3-counter" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold">
+            시나리오 1 / 4
+          </span>
+        </div>
+
+        <!-- Scenario Card -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-6 sm:p-8 mb-6 min-h-[160px] flex flex-col items-center justify-center">
+          <div id="s3-emoji" class="text-4xl mb-3">⚖️</div>
+          <p id="s3-question" class="text-base sm:text-xl font-extrabold text-slate-800 leading-relaxed max-w-2xl">
+            타인의 얼굴·음성을 허락 없이 학습 데이터로 써도 된다.
+          </p>
+        </div>
+
+        <!-- Big O / X Buttons -->
+        <div class="grid grid-cols-2 gap-4 max-w-lg mx-auto">
+          <button type="button" onclick="handleStage3Answer(true)" class="rounded-3xl p-6 sm:p-8 bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-400 text-emerald-700 font-black transition transform hover:-translate-y-1 active:translate-y-1 shadow-md flex flex-col items-center gap-1">
+            <span class="text-5xl sm:text-6xl leading-none">⭕</span>
+            <span class="text-sm sm:text-base font-extrabold mt-2">그렇다 (O)</span>
+          </button>
+          <button type="button" onclick="handleStage3Answer(false)" class="rounded-3xl p-6 sm:p-8 bg-rose-50 hover:bg-rose-100 border-2 border-rose-400 text-rose-700 font-black transition transform hover:-translate-y-1 active:translate-y-1 shadow-md flex flex-col items-center gap-1">
+            <span class="text-5xl sm:text-6xl leading-none">❌</span>
+            <span class="text-sm sm:text-base font-extrabold mt-2">아니다 (X)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 5: RESULT & CERTIFICATE
+    ========================================================== -->
+    <section id="screen-result" class="hidden anim-enter flex flex-col gap-5">
+      <div class="glass-card rounded-3xl p-5 sm:p-8 text-center">
+        <div id="res-rank-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs sm:text-sm font-black mb-2">
+          🏅 최종 등급 : S · AI 마스터
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-[#003876] mb-1">챌린지 완료! 축하합니다 🎉</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mb-6">
+          K-MOOC 「AI 기반 학습 콘텐츠 개발」의 7주 핵심 여정을 모두 체험하셨습니다.
+        </p>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-sky-600">최종 점수</div>
+            <div id="res-score" class="text-xl sm:text-2xl font-black text-[#003876]">0 XP</div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-blue-600">1단계 원리 분류</div>
+            <div id="res-s1-acc" class="text-xl sm:text-2xl font-black text-blue-800">0/6</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-emerald-600">2단계 도구 매칭</div>
+            <div id="res-s2-acc" class="text-xl sm:text-2xl font-black text-emerald-800">0/5</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-amber-600">3단계 윤리 OX</div>
+            <div id="res-s3-acc" class="text-xl sm:text-2xl font-black text-amber-800">0/4</div>
+          </div>
+        </div>
+
+        <!-- Earned Badges -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+          <div class="text-xs font-extrabold text-slate-600 mb-3">🎖️ 획득한 AI 도구 &amp; 역량 배지 컬렉션</div>
+          <div id="res-badges" class="flex flex-wrap items-center justify-center gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Name Input for Certificate -->
+        <div class="max-w-md mx-auto mb-4 text-left">
+          <label for="player-name-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">
+            수료 인증 카드에 표시할 이름 입력
+          </label>
+          <input id="player-name-input" type="text" maxlength="16" placeholder="예: 홍길동 (예비 교사)" oninput="updateCertificateName()"
+            class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#0ea5e9] focus:outline-none text-sm font-bold text-slate-800 bg-white" />
+        </div>
+
+        <!-- Real-time Certificate Card -->
+        <div class="cert-frame max-w-xl mx-auto mb-6 shadow-xl">
+          <div class="cert-inner p-6 sm:p-8 text-center relative overflow-hidden">
+            <div class="text-[11px] font-extrabold tracking-widest text-sky-600 uppercase mb-1">
+              Certificate of Challenge Completion
+            </div>
+            <h3 class="text-lg sm:text-2xl font-black text-[#003876] mb-3">
+              K-MOOC AI 기반 학습 콘텐츠 개발<br />챌린지 수료 인증서
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mb-2">위 사람은 7주 핵심 커리큘럼 미니게임을 성공적으로 완수하였음을 인증합니다.</p>
+            <div class="my-4 py-3 border-y border-slate-200">
+              <div id="cert-name" class="text-2xl sm:text-3xl font-black text-slate-900">AI 크리에이터</div>
+              <div id="cert-grade" class="text-xs sm:text-sm font-extrabold text-emerald-600 mt-1">등급: S (AI 마스터)</div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold mt-4">
+              <span id="cert-date">2026. 12. 29</span>
+              <span class="font-extrabold text-[#003876]">중앙대학교 K-MOOC 홍보 콘텐츠</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-7">
+          <button type="button" onclick="restartGame()" class="btn-primary w-full sm:w-auto px-7 py-3.5 rounded-2xl text-white font-extrabold text-sm sm:text-base">
+            🔄 다시 도전하기
+          </button>
+          <button type="button" onclick="openCurriculumModal()" class="btn-secondary w-full sm:w-auto px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base">
+            📖 1~7주차 커리큘럼 자세히 보기
+          </button>
+        </div>
+
+        <!-- Promo Timeline Summary -->
+        <div class="text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+          <h4 class="text-sm font-black text-[#003876] mb-2">✨ K-MOOC 「AI 기반 학습 콘텐츠 개발」 강좌 특징</h4>
+          <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            단순한 이론 암기가 아닌 <strong>원리 체험(1~2주차) → 수업 자동화·협업(3~4주차) → 멀티미디어 제작(5주차) → 평가·피드백 자동화(6주차) → 기말 프로젝트·윤리(7주차)</strong>로 이어지는 실전형 무료 온라인 공개강좌입니다.
+          </p>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">1주차: AI 개념·원리</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">2주차: 모델 체험</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">3주차: Gamma·Canva</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">4주차: Padlet·Book Creator</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">5주차: Vrew·Suno</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">6주차: AI 평가·피드백</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-100 border border-sky-200 text-[#003876]">7주차: 윤리·프로젝트</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Feedback Toast / Modal Overlay (No alert() used) -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl anim-pop border border-slate-100 text-center">
+      <div id="fb-icon" class="text-5xl mb-2">🎉</div>
+      <h3 id="fb-title" class="text-xl font-black text-slate-900 mb-1">정답입니다!</h3>
+      <span id="fb-tag" class="inline-block px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 mb-3">
+        +100 XP
+      </span>
+      <p id="fb-desc" class="text-sm text-slate-600 leading-relaxed mb-5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+        해설이 여기에 표시됩니다.
+      </p>
+      <button id="fb-btn" type="button" onclick="closeFeedbackModal()" class="btn-primary w-full py-3 rounded-2xl text-white font-extrabold text-sm">
+        다음으로 계속하기 ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- Curriculum Preview Modal -->
+  <div id="curriculum-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl anim-pop overflow-hidden">
+      <div class="px-6 py-4 bg-[#003876] text-white flex items-center justify-between">
+        <div>
+          <div class="text-[11px] text-sky-200 font-bold">K-MOOC 공식 커리큘럼</div>
+          <h3 class="text-lg font-black">AI 기반 학습 콘텐츠 개발 (7주 과정)</h3>
+        </div>
+        <button type="button" onclick="closeCurriculumModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-2.5 text-sm">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-[#003876]">1주차. AI 도구의 개념과 원리</strong> — 지도·비지도·강화학습 및 신경망 이해</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-[#003876]">2주차. AI 모델 체험과 기초 실습</strong> — Quick, Draw! · Teachable Machine 체험</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-[#003876]">3주차. 교사 업무 자동화 도구</strong> — Gamma(발표자료 자동화) · Canva(시각 자료)</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-[#003876]">4주차. AI 기반 협업 도구 설계</strong> — Padlet · Whimsical · Book Creator 전자책</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-[#003876]">5주차. AI 영상·음악 콘텐츠 제작</strong> — Vrew(영상·자막) · Suno(음악·로고송)</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-[#003876]">6주차. AI 평가와 피드백 자동화</strong> — AI 퀴즈 도구를 활용한 즉각적 피드백</div>
+        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><strong class="text-[#003876]">7주차. 윤리·저작권 점검 및 기말 프로젝트</strong> — 실전 학습 콘텐츠 개발·적용</div>
+      </div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 text-right">
+        <button type="button" onclick="closeCurriculumModal()" class="btn-primary px-6 py-2.5 rounded-xl text-white font-bold text-sm">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME ENGINE SCRIPT
+  ========================================================== -->
+  <script>
+    /* ---------- Web Audio API Sound Synthesizer (No external URLs) ---------- */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted environments
+      }
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.08, 'triangle', 0.1),
+      correct: () => {
+        playTone(523.25, 0.12, 'triangle', 0.14, 0);
+        playTone(659.25, 0.12, 'triangle', 0.14, 0.07);
+        playTone(783.99, 0.22, 'triangle', 0.16, 0.14);
+      },
+      wrong: () => {
+        playTone(260, 0.16, 'sawtooth', 0.1, 0);
+        playTone(190, 0.24, 'sawtooth', 0.1, 0.1);
+      },
+      levelUp: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.14, i * 0.08));
+      },
+      fanfare: () => {
+        const notes = [523.25, 659.25, 783.99, 659.25, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.42];
+        notes.forEach((f, i) => playTone(f, i === 4 ? 0.48 : 0.14, 'triangle', 0.16, times[i]));
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      document.querySelectorAll('.sound-icon').forEach(el => el.textContent = soundEnabled ? '🔊' : '🔇');
+      document.querySelectorAll('.sound-text').forEach(el => el.textContent = soundEnabled ? '효과음 ON' : '효과음 OFF');
+      if (soundEnabled) sfx.click();
+    }
+
+    /* ---------- Confetti Particle Effect ---------- */
+    function launchConfetti(durationMs = 2200) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#003876', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 7,
+        h: 10 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2
+      }));
+
+      const end = Date.now() + durationMs;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ---------- Game Curriculum Data ---------- */
+    const STAGE1_DATA = [
+      {
+        emoji: '🎨',
+        text: '수많은 낙서와 정답(라벨) 데이터로 그림 맞히기',
+        type: 'supervised',
+        explain: 'Quick, Draw!처럼 정답(라벨)이 있는 데이터를 학습해 새로운 입력을 분류하는 방식은 지도학습입니다.'
+      },
+      {
+        emoji: '📰',
+        text: '정답 없이 비슷한 주제의 뉴스 기사 스스로 묶기',
+        type: 'unsupervised',
+        explain: '라벨이 없는 데이터에서 숨겨진 패턴이나 유사성(군집화)을 찾는 것이 비지도학습의 목표입니다.'
+      },
+      {
+        emoji: '🚗',
+        text: '보상을 최대화하며 스스로 주행 경로 학습하기',
+        type: 'reinforcement',
+        explain: '자율주행 자동차나 게임 AI처럼 환경과 상호작용하며 보상으로 행동을 선택하는 것은 강화학습입니다.'
+      },
+      {
+        emoji: '📷',
+        text: '이미지·소리 데이터를 직접 촬영·분류해 모델 만들기',
+        type: 'supervised',
+        explain: 'Teachable Machine은 클래스별 정답을 붙여 직접 데이터를 학습시키는 대표적인 지도학습 체험 도구입니다.'
+      },
+      {
+        emoji: '🛒',
+        text: '고객의 구매 기록을 비슷한 소비 유형별로 그룹화하기',
+        type: 'unsupervised',
+        explain: '정답표를 주지 않고 데이터 속 유사한 특성을 기준으로 그룹을 나누는 비지도학습 사례입니다.'
+      },
+      {
+        emoji: '🤖',
+        text: '실패하면 감점, 성공하면 점수를 주며 로봇 제어하기',
+        type: 'reinforcement',
+        explain: '시행착오 과정에서 보상(점수)을 최대화하는 정책을 학습하는 방식은 강화학습입니다.'
+      }
+    ];
+
+    const STAGE2_DATA = [
+      {
+        week: '3주차 미션',
+        phase: '도입 · 자료 제작',
+        mission: '수업 발표자료 내용을 자동으로 요약하고 슬라이드 구조를 빠르게 만들고 싶어요!',
+        answer: 'Gamma',
+        effect: '3주차 핵심: Gamma는 주제만 입력해도 발표자료 요약 및 문장 구조를 자동 생성해 교사의 수업 준비 시간을 줄여줍니다.',
+        options: [
+          { name: 'Gamma', emoji: '📊', desc: '발표자료 요약 · 자동 생성' },
+          { name: 'Padlet', emoji: '📌', desc: '실시간 의견 공유 보드' },
+          { name: 'Vrew', emoji: '🎬', desc: 'AI 영상 편집 · 자막 생성' },
+          { name: 'Suno', emoji: '🎵', desc: 'AI 배경음악 · 로고송' }
+        ]
+      },
+      {
+        week: '4주차 미션',
+        phase: '전개 · 실시간 협업',
+        mission: '학생들이 동시에 접속해 자신의 의견을 포스트잇과 마인드맵으로 시각화하게 하고 싶어요!',
+        answer: 'Padlet / Whimsical',
+        effect: '4주차 핵심: Padlet과 Whimsical은 학생의 실시간 참여와 아이디어 시각화로 협업과 의사소통을 강화합니다.',
+        options: [
+          { name: 'Padlet / Whimsical', emoji: '🧠', desc: '실시간 참여 · 의견 시각화' },
+          { name: 'Teachable Machine', emoji: '🤖', desc: '이미지·소리 분류 모델' },
+          { name: 'Book Creator', emoji: '📘', desc: '멀티미디어 전자책 제작' },
+          { name: 'Quick, Draw!', emoji: '✏️', desc: '지도학습 낙서 인식 게임' }
+        ]
+      },
+      {
+        week: '4주차 미션',
+        phase: '정리 · 협업 창작',
+        mission: '텍스트·이미지·오디오·영상을 결합해 모둠별 멀티미디어 전자책을 제작하려고 해요!',
+        answer: 'Book Creator',
+        effect: '4주차 핵심: Book Creator 협업 전자책 만들기는 친구와의 협력, 표현력 향상, 수업 내용의 요약·구조화에 효과적입니다.',
+        options: [
+          { name: 'Quick, Draw!', emoji: '✏️', desc: '낙서 인식 체험 도구' },
+          { name: 'Book Creator', emoji: '📘', desc: '멀티미디어 전자책 제작' },
+          { name: 'Gamma', emoji: '📊', desc: '발표 슬라이드 자동 생성' },
+          { name: 'Suno', emoji: '🎵', desc: 'AI 음악·노래 생성 도구' }
+        ]
+      },
+      {
+        week: '5주차 미션',
+        phase: '정리 · 미디어 제작',
+        mission: 'AI로 영상 편집·자동 자막을 만들고 수업용 배경음악과 로고송까지 함께 제작하고 싶어요!',
+        answer: 'Vrew + Suno',
+        effect: '5주차 핵심: Vrew(영상·자막)와 Suno(음성·음악)는 영상과 음성을 편집·생성하는 대표적인 멀티미디어 AI 도구입니다.',
+        options: [
+          { name: 'Vrew + Suno', emoji: '🎬', desc: '영상 편집·자막 + 음악 생성' },
+          { name: 'Padlet + Gamma', emoji: '📌', desc: '협업 보드 + 슬라이드' },
+          { name: 'Canva + Whimsical', emoji: '🖼️', desc: '디자인 템플릿 + 마인드맵' },
+          { name: 'Quick, Draw!', emoji: '✏️', desc: '지도학습 체험 게임' }
+        ]
+      },
+      {
+        week: '6주차 미션',
+        phase: '평가 · 피드백 자동화',
+        mission: '학생의 응답과 정답에 맞춰 즉각적이고 개별화된 자동 피드백을 제공하고 싶어요!',
+        answer: 'AI 기반 퀴즈 도구',
+        effect: '6주차 핵심: AI 기반 퀴즈 도구의 가장 큰 장점은 학생 반응과 정답에 따라 즉각적인 자동 피드백을 제공한다는 점입니다.',
+        options: [
+          { name: 'AI 기반 퀴즈 도구', emoji: '✅', desc: '반응별 자동 피드백 제공' },
+          { name: 'Vrew', emoji: '🎬', desc: 'AI 영상 편집 · 자막 생성' },
+          { name: 'Book Creator', emoji: '📘', desc: '디지털 전자책 제작' },
+          { name: 'Suno', emoji: '🎵', desc: 'AI 배경음악 · 노래 생성' }
+        ]
+      }
+    ];
+
+    const STAGE3_DATA = [
+      {
+        emoji: '🧑‍🤝‍🧑',
+        question: 'AI 학습 모델을 만들 때 타인의 얼굴이나 음성을 허락 없이 학습 데이터로 써도 된다.',
+        answer: false,
+        explain: '초상권·개인정보·저작권 보호를 위해 타인의 얼굴, 음성, 창작물은 반드시 동의와 출처 확인이 필요합니다.'
+      },
+      {
+        emoji: '🏷️',
+        question: '생성형 AI로 만든 이미지나 음악을 수업 자료에 쓸 때는 출처와 도구명을 밝혀야 한다.',
+        answer: true,
+        explain: '투명성과 저작권 준수를 위해 어떤 AI 도구로 생성한 자료인지 출처와 활용 사실을 명확히 표기해야 합니다.'
+      },
+      {
+        emoji: '🔍',
+        question: 'AI가 요약해 준 정보나 자동 피드백은 사실 검증 없이 그대로 수업에 써도 된다.',
+        answer: false,
+        explain: 'AI는 잘못된 정보(환각)를 생성할 수 있으므로, 교사와 학생이 반드시 사실 여부를 최종 검토해야 합니다.'
+      },
+      {
+        emoji: '📘',
+        question: '협업 전자책 만들기의 가장 큰 수업 효과는 단순한 정답 외우기(암기) 훈련이다.',
+        answer: false,
+        explain: '협업 전자책 만들기는 협력, 표현력 향상, 학습 내용의 요약 및 구조화 역량을 기르는 창의적 활동입니다.'
+      }
+    ];
+
+    /* ---------- Game State ---------- */
+    const state = {
+      screen: 'intro',
+      score: 0,
+      combo: 0,
+      hearts: 3,
+      s1Index: 0,
+      s1Correct: 0,
+      s1TimeLeft: 45,
+      s1TimerId: null,
+      s2Index: 0,
+      s2Correct: 0,
+      s3Index: 0,
+      s3Correct: 0,
+      pendingCallback: null,
+      earnedBadges: new Set()
+    };
+
+    /* ---------- Screen & HUD Helpers ---------- */
+    function showScreen(id) {
+      ['intro', 'stage1', 'stage2', 'stage3', 'result'].forEach(name => {
+        const el = document.getElementById(`screen-${name}`);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`screen-${id}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('anim-enter');
+        void target.offsetWidth;
+        target.classList.add('anim-enter');
+      }
+      state.screen = id;
+      const hud = document.getElementById('game-hud');
+      if (id === 'intro') {
+        hud.classList.add('hidden');
+      } else {
+        hud.classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      const heartsEl = document.getElementById('hud-hearts');
+      heartsEl.innerHTML = Array.from({ length: 3 }, (_, i) => i < state.hearts ? '<span>❤️</span>' : '<span class="opacity-30">🖤</span>').join('');
+
+      const comboEl = document.getElementById('hud-combo');
+      if (state.combo >= 2) {
+        comboEl.classList.remove('hidden');
+        comboEl.classList.add('inline-flex');
+        comboEl.textContent = `🔥 ${state.combo} COMBO`;
+      } else {
+        comboEl.classList.add('hidden');
+        comboEl.classList.remove('inline-flex');
+      }
+
+      const stageBadge = document.getElementById('hud-stage-badge');
+      const stageTitle = document.getElementById('hud-stage-title');
+      const progress = document.getElementById('hud-progress');
+      const totalSteps = STAGE1_DATA.length + STAGE2_DATA.length + STAGE3_DATA.length;
+      const currentStep = state.s1Index + state.s2Index + state.s3Index;
+
+      if (state.screen === 'stage1') {
+        stageBadge.textContent = 'STAGE 1';
+        stageTitle.textContent = 'AI 학습 원리 분류 팩토리';
+      } else if (state.screen === 'stage2') {
+        stageBadge.textContent = 'STAGE 2';
+        stageTitle.textContent = 'AI 도구 매칭 스튜디오';
+      } else if (state.screen === 'stage3') {
+        stageBadge.textContent = 'STAGE 3';
+        stageTitle.textContent = 'AI 윤리·저작권 가디언즈';
+      } else if (state.screen === 'result') {
+        stageBadge.textContent = 'CLEAR!';
+        stageTitle.textContent = 'AI 크리에이터 인증 완료';
+      }
+
+      const pct = state.screen === 'result' ? 100 : Math.min(98, Math.max(6, Math.round((currentStep / totalSteps) * 100)));
+      progress.style.width = `${pct}%`;
+    }
+
+    /* ---------- Modals ---------- */
+    function openFeedback({ isCorrect, title, tag, desc, btnText = '다음으로 계속하기 ➔', onClose }) {
+      const modal = document.getElementById('feedback-modal');
+      document.getElementById('fb-icon').textContent = isCorrect ? '🎉' : '💡';
+      document.getElementById('fb-title').textContent = title;
+      const tagEl = document.getElementById('fb-tag');
+      tagEl.textContent = tag;
+      tagEl.className = isCorrect
+        ? 'inline-block px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 mb-3'
+        : 'inline-block px-3 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-700 mb-3';
+      document.getElementById('fb-desc').textContent = desc;
+      document.getElementById('fb-btn').textContent = btnText;
+      state.pendingCallback = onClose || null;
+      modal.classList.remove('hidden');
+    }
+
+    function closeFeedbackModal() {
+      sfx.click();
+      document.getElementById('feedback-modal').classList.add('hidden');
+      const cb = state.pendingCallback;
+      state.pendingCallback = null;
+      if (cb) cb();
+    }
+
+    function openCurriculumModal() {
+      sfx.click();
+      document.getElementById('curriculum-modal').classList.remove('hidden');
+    }
+
+    function closeCurriculumModal() {
+      sfx.click();
+      document.getElementById('curriculum-modal').classList.add('hidden');
+    }
+
+    /* ---------- Start & Reset ---------- */
+    function clearS1Timer() {
+      if (state.s1TimerId) {
+        clearInterval(state.s1TimerId);
+        state.s1TimerId = null;
+      }
+    }
+
+    function startGame() {
+      sfx.click();
+      clearS1Timer();
+      state.score = 0;
+      state.combo = 0;
+      state.hearts = 3;
+      state.s1Index = 0;
+      state.s1Correct = 0;
+      state.s1TimeLeft = 45;
+      state.s2Index = 0;
+      state.s2Correct = 0;
+      state.s3Index = 0;
+      state.s3Correct = 0;
+      state.earnedBadges = new Set();
+
+      showScreen('stage1');
+      renderStage1Card();
+      startStage1Timer();
+      updateHUD();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    /* ---------- STAGE 1: AI 원리 분류 팩토리 ---------- */
+    function startStage1Timer() {
+      clearS1Timer();
+      document.getElementById('s1-timer').textContent = `${state.s1TimeLeft}s`;
+      state.s1TimerId = setInterval(() => {
+        if (state.screen !== 'stage1') return;
+        // Pause timer while feedback modal is open
+        if (!document.getElementById('feedback-modal').classList.contains('hidden')) return;
+        state.s1TimeLeft--;
+        document.getElementById('s1-timer').textContent = `${state.s1TimeLeft}s`;
+        if (state.s1TimeLeft <= 0) {
+          clearS1Timer();
+          openFeedback({
+            isCorrect: false,
+            title: '제한시간 종료!',
+            tag: 'STAGE 2로 이동',
+            desc: '45초가 지났습니다! 이제 3~6주차 AI 도구 매칭 스튜디오로 이동합니다.',
+            btnText: 'STAGE 2 시작하기 ➔',
+            onClose: startStage2
+          });
+        }
+      }, 1000);
+    }
+
+    function renderStage1Card() {
+      const item = STAGE1_DATA[state.s1Index];
+      document.getElementById('s1-counter').textContent = `(${state.s1Index + 1} / ${STAGE1_DATA.length})`;
+      document.getElementById('s1-card-emoji').textContent = item.emoji;
+      document.getElementById('s1-card-tag').textContent = `사례 카드 #${state.s1Index + 1}`;
+      document.getElementById('s1-card-text').textContent = item.text;
+      const card = document.getElementById('s1-card');
+      card.classList.remove('anim-pop', 'anim-shake');
+      void card.offsetWidth;
+      card.classList.add('anim-pop');
+    }
+
+    function handleStage1Answer(selectedType) {
+      if (state.screen !== 'stage1' || state.s1Index >= STAGE1_DATA.length) return;
+      const item = STAGE1_DATA[state.s1Index];
+      const isCorrect = selectedType === item.type;
+
+      if (isCorrect) {
+        sfx.correct();
+        state.combo++;
+        state.s1Correct++;
+        const bonus = state.combo >= 2 ? (state.combo - 1) * 20 : 0;
+        const gained = 100 + bonus;
+        state.score += gained;
+        state.earnedBadges.add('🤖 AI 원리 탐험가');
+
+        openFeedback({
+          isCorrect: true,
+          title: '정확한 분류입니다!',
+          tag: bonus > 0 ? `+${gained} XP (콤보 보너스 +${bonus})` : `+${gained} XP`,
+          desc: item.explain,
+          onClose: advanceStage1
+        });
+      } else {
+        sfx.wrong();
+        state.combo = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        const card = document.getElementById('s1-card');
+        card.classList.add('anim-shake');
+
+        openFeedback({
+          isCorrect: false,
+          title: '아쉽습니다! 오개념 체크',
+          tag: state.hearts > 0 ? '하트 -1' : 'STAGE 1 종료',
+          desc: item.explain,
+          onClose: advanceStage1
+        });
+      }
+      updateHUD();
+    }
+
+    function advanceStage1() {
+      state.s1Index++;
+      if (state.s1Index >= STAGE1_DATA.length || state.hearts === 0) {
+        clearS1Timer();
+        sfx.levelUp();
+        startStage2();
+      } else {
+        renderStage1Card();
+        updateHUD();
+      }
+    }
+
+    // Drag & Drop Setup for Stage 1
+    function initDragAndDrop() {
+      const card = document.getElementById('s1-card');
+      const baskets = document.querySelectorAll('.basket-btn');
+
+      card.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', 'active-card');
+        card.style.opacity = '0.6';
+      });
+      card.addEventListener('dragend', () => {
+        card.style.opacity = '1';
+      });
+
+      baskets.forEach(btn => {
+        btn.addEventListener('dragover', e => {
+          e.preventDefault();
+          btn.classList.add('drag-over');
+        });
+        btn.addEventListener('dragleave', () => {
+          btn.classList.remove('drag-over');
+        });
+        btn.addEventListener('drop', e => {
+          e.preventDefault();
+          btn.classList.remove('drag-over');
+          const type = btn.getAttribute('data-type');
+          handleStage1Answer(type);
+        });
+      });
+    }
+
+    /* ---------- STAGE 2: 수업 단계별 AI 도구 매칭 스튜디오 ---------- */
+    function startStage2() {
+      clearS1Timer();
+      state.hearts = Math.max(1, state.hearts); // Keep playable into next stage
+      showScreen('stage2');
+      renderStage2Question();
+      updateHUD();
+    }
+
+    function renderStage2Question() {
+      const q = STAGE2_DATA[state.s2Index];
+      document.getElementById('s2-counter').textContent = `미션 ${state.s2Index + 1} / ${STAGE2_DATA.length}`;
+      document.getElementById('s2-week-badge').textContent = q.week;
+      document.getElementById('s2-phase-badge').textContent = q.phase;
+      document.getElementById('s2-mission-text').textContent = q.mission;
+
+      const optionsEl = document.getElementById('s2-options');
+      optionsEl.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'group rounded-2xl p-4 bg-white border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 transition text-left flex items-center gap-3.5 shadow-sm transform hover:-translate-y-0.5 active:translate-y-0.5';
+        btn.innerHTML = `
+          <div class="w-12 h-12 rounded-xl bg-slate-100 group-hover:bg-white flex items-center justify-center text-2xl shrink-0 shadow-inner">${opt.emoji}</div>
+          <div>
+            <div class="font-black text-[#003876] text-sm sm:text-base">${opt.name}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${opt.desc}</div>
+          </div>
+        `;
+        btn.onclick = () => handleStage2Answer(opt.name);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function handleStage2Answer(selectedName) {
+      const q = STAGE2_DATA[state.s2Index];
+      const isCorrect = selectedName === q.answer;
+
+      if (isCorrect) {
+        sfx.correct();
+        state.combo++;
+        state.s2Correct++;
+        const bonus = state.combo >= 2 ? (state.combo - 1) * 20 : 0;
+        const gained = 120 + bonus;
+        state.score += gained;
+
+        // Add specific AI tool badge
+        if (q.answer.includes('Gamma')) state.earnedBadges.add('📊 Gamma 마스터');
+        if (q.answer.includes('Padlet')) state.earnedBadges.add('🧠 협업 보드 디자이너');
+        if (q.answer.includes('Book Creator')) state.earnedBadges.add('📘 전자책 크리에이터');
+        if (q.answer.includes('Vrew')) state.earnedBadges.add('🎬 Vrew·Suno 프로듀서');
+        if (q.answer.includes('퀴즈')) state.earnedBadges.add('✅ 자동 피드백 전문가');
+
+        openFeedback({
+          isCorrect: true,
+          title: `완벽합니다! (${q.answer})`,
+          tag: bonus > 0 ? `+${gained} XP (콤보 보너스 +${bonus})` : `+${gained} XP`,
+          desc: q.effect,
+          onClose: advanceStage2
+        });
+      } else {
+        sfx.wrong();
+        state.combo = 0;
+        openFeedback({
+          isCorrect: false,
+          title: `정답은 '${q.answer}'입니다`,
+          tag: '학습 포인트 확인',
+          desc: q.effect,
+          onClose: advanceStage2
+        });
+      }
+      updateHUD();
+    }
+
+    function advanceStage2() {
+      state.s2Index++;
+      if (state.s2Index >= STAGE2_DATA.length) {
+        sfx.levelUp();
+        startStage3();
+      } else {
+        renderStage2Question();
+        updateHUD();
+      }
+    }
+
+    /* ---------- STAGE 3: AI 윤리·저작권 가디언즈 ---------- */
+    function startStage3() {
+      showScreen('stage3');
+      renderStage3Question();
+      updateHUD();
+    }
+
+    function renderStage3Question() {
+      const q = STAGE3_DATA[state.s3Index];
+      document.getElementById('s3-counter').textContent = `시나리오 ${state.s3Index + 1} / ${STAGE3_DATA.length}`;
+      document.getElementById('s3-emoji').textContent = q.emoji;
+      document.getElementById('s3-question').textContent = q.question;
+    }
+
+    function handleStage3Answer(userBool) {
+      const q = STAGE3_DATA[state.s3Index];
+      const isCorrect = userBool === q.answer;
+
+      if (isCorrect) {
+        sfx.correct();
+        state.combo++;
+        state.s3Correct++;
+        const bonus = state.combo >= 2 ? (state.combo - 1) * 20 : 0;
+        const gained = 120 + bonus;
+        state.score += gained;
+        state.earnedBadges.add('🛡️ AI 윤리 가디언');
+
+        openFeedback({
+          isCorrect: true,
+          title: '올바른 판단입니다!',
+          tag: bonus > 0 ? `+${gained} XP (콤보 보너스 +${bonus})` : `+${gained} XP`,
+          desc: q.explain,
+          btnText: state.s3Index === STAGE3_DATA.length - 1 ? '결과 및 인증서 보기 🏆' : '다음 시나리오 ➔',
+          onClose: advanceStage3
+        });
+      } else {
+        sfx.wrong();
+        state.combo = 0;
+        openFeedback({
+          isCorrect: false,
+          title: `정답은 '${q.answer ? 'O' : 'X'}'입니다`,
+          tag: '윤리 점검 포인트',
+          desc: q.explain,
+          btnText: state.s3Index === STAGE3_DATA.length - 1 ? '결과 및 인증서 보기 🏆' : '다음 시나리오 ➔',
+          onClose: advanceStage3
+        });
+      }
+      updateHUD();
+    }
+
+    function advanceStage3() {
+      state.s3Index++;
+      if (state.s3Index >= STAGE3_DATA.length) {
+        showResultScreen();
+      } else {
+        renderStage3Question();
+        updateHUD();
+      }
+    }
+
+    /* ---------- RESULT & CERTIFICATE ---------- */
+    function getGradeInfo() {
+      const totalCorrect = state.s1Correct + state.s2Correct + state.s3Correct;
+      if (totalCorrect >= 12) return { code: 'S', label: 'S · AI 마스터', color: 'text-amber-700 bg-amber-100 border-amber-300' };
+      if (totalCorrect >= 8) return { code: 'A', label: 'A · AI 크리에이터', color: 'text-emerald-700 bg-emerald-100 border-emerald-300' };
+      return { code: 'B', label: 'B · AI 탐험가', color: 'text-sky-700 bg-sky-100 border-sky-300' };
+    }
+
+    function showResultScreen() {
+      showScreen('result');
+      updateHUD();
+      sfx.fanfare();
+      launchConfetti(2600);
+
+      const grade = getGradeInfo();
+      const badgeEl = document.getElementById('res-rank-badge');
+      badgeEl.textContent = `🏅 최종 등급 : ${grade.label}`;
+      badgeEl.className = `inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-xs sm:text-sm font-black mb-2 ${grade.color}`;
+
+      document.getElementById('res-score').textContent = `${state.score.toLocaleString()} XP`;
+      document.getElementById('res-s1-acc').textContent = `${state.s1Correct}/${STAGE1_DATA.length}`;
+      document.getElementById('res-s2-acc').textContent = `${state.s2Correct}/${STAGE2_DATA.length}`;
+      document.getElementById('res-s3-acc').textContent = `${state.s3Correct}/${STAGE3_DATA.length}`;
+
+      document.getElementById('cert-grade').textContent = `등급: ${grade.label} | 최종 점수: ${state.score.toLocaleString()} XP`;
+      const now = new Date();
+      document.getElementById('cert-date').textContent = `${now.getFullYear()}. ${String(now.getMonth() + 1).padStart(2, '0')}. ${String(now.getDate()).padStart(2, '0')}`;
+
+      const badgesContainer = document.getElementById('res-badges');
+      badgesContainer.innerHTML = '';
+      if (state.earnedBadges.size === 0) {
+        badgesContainer.innerHTML = '<span class="text-xs text-slate-400">다시 도전해서 다양한 AI 도구 배지를 모아보세요!</span>';
+      } else {
+        state.earnedBadges.forEach(b => {
+          const span = document.createElement('span');
+          span.className = 'px-3 py-1.5 rounded-full bg-white border border-sky-200 text-[#003876] text-xs font-extrabold shadow-sm';
+          span.textContent = b;
+          badgesContainer.appendChild(span);
+        });
+      }
+      updateCertificateName();
+    }
+
+    function updateCertificateName() {
+      const val = document.getElementById('player-name-input').value.trim();
+      document.getElementById('cert-name').textContent = val || 'AI 크리에이터';
+    }
+
+    /* ---------- Init ---------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      initDragAndDrop();
+    });
+  </script>
+</body>
+</html>
