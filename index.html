@@ -468,7 +468,7 @@
         <!-- Name Input for Certificate -->
         <div class="max-w-md mx-auto mb-4 text-left">
           <label for="player-name-input" class="block text-xs font-extrabold text-slate-700 mb-1.5">
-            수료 인증 카드에 표시할 이름 입력
+            완주 인증 카드에 표시할 이름 입력
           </label>
           <input id="player-name-input" type="text" maxlength="16" placeholder="예: 홍길동 (예비 교사)" oninput="updateCertificateName()"
             class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-[#0ea5e9] focus:outline-none text-sm font-bold text-slate-800 bg-white" />
@@ -478,20 +478,21 @@
         <div class="cert-frame max-w-xl mx-auto mb-6 shadow-xl">
           <div class="cert-inner p-6 sm:p-8 text-center relative overflow-hidden">
             <div class="text-[11px] font-extrabold tracking-widest text-sky-600 uppercase mb-1">
-              Certificate of Challenge Completion
+              Mini Game Clear Card
             </div>
             <h3 class="text-lg sm:text-2xl font-black text-[#003876] mb-3">
-              K-MOOC AI 기반 학습 콘텐츠 개발<br />챌린지 수료 인증서
+              AI 크리에이터 아카데미<br />미니게임 완주 인증 카드
             </h3>
-            <p class="text-xs sm:text-sm text-slate-500 mb-2">위 사람은 7주 핵심 커리큘럼 미니게임을 성공적으로 완수하였음을 인증합니다.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mb-2">7주 핵심 커리큘럼을 담은 미니게임을 끝까지 완주하였습니다.</p>
             <div class="my-4 py-3 border-y border-slate-200">
               <div id="cert-name" class="text-2xl sm:text-3xl font-black text-slate-900">AI 크리에이터</div>
               <div id="cert-grade" class="text-xs sm:text-sm font-extrabold text-emerald-600 mt-1">등급: S (AI 마스터)</div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold mt-4">
               <span id="cert-date">2026. 12. 29</span>
-              <span class="font-extrabold text-[#003876]">중앙대학교 K-MOOC 홍보 콘텐츠</span>
+              <span class="font-extrabold text-[#003876]">강좌 홍보용 미니게임</span>
             </div>
+            <p class="text-[11px] text-slate-500 mt-3">게임 체험용 카드이며, K-MOOC·중앙대학교의 공식 이수증이 아닙니다.</p>
           </div>
         </div>
 
@@ -548,7 +549,7 @@
     <div class="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl anim-pop overflow-hidden">
       <div class="px-6 py-4 bg-[#003876] text-white flex items-center justify-between">
         <div>
-          <div class="text-[11px] text-sky-200 font-bold">K-MOOC 공식 커리큘럼</div>
+          <div class="text-[11px] text-sky-200 font-bold">강좌 커리큘럼 요약</div>
           <h3 class="text-lg font-black">AI 기반 학습 콘텐츠 개발 (7주 과정)</h3>
         </div>
         <button type="button" onclick="closeCurriculumModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
@@ -828,6 +829,7 @@
       s3Index: 0,
       s3Correct: 0,
       pendingCallback: null,
+      checkpoint: null,
       earnedBadges: new Set()
     };
 
@@ -940,16 +942,40 @@
       clearS1Timer();
       state.score = 0;
       state.combo = 0;
-      state.hearts = 3;
       state.s1Index = 0;
       state.s1Correct = 0;
-      state.s1TimeLeft = 45;
       state.s2Index = 0;
       state.s2Correct = 0;
       state.s3Index = 0;
       state.s3Correct = 0;
       state.earnedBadges = new Set();
 
+      startStage1();
+    }
+
+    /* ---------- Hearts: 3 per stage, retry the stage at 0 ---------- */
+    function beginStage() {
+      state.hearts = 3;
+      state.checkpoint = { score: state.score, badges: new Set(state.earnedBadges) };
+    }
+
+    function loseHeart() {
+      state.hearts = Math.max(0, state.hearts - 1);
+      return state.hearts === 0;
+    }
+
+    function retryStage(n) {
+      state.score = state.checkpoint.score;
+      state.earnedBadges = new Set(state.checkpoint.badges);
+      state.combo = 0;
+      state[`s${n}Index`] = 0;
+      state[`s${n}Correct`] = 0;
+      [startStage1, startStage2, startStage3][n - 1]();
+    }
+
+    function startStage1() {
+      beginStage();
+      state.s1TimeLeft = 45;
       showScreen('stage1');
       renderStage1Card();
       startStage1Timer();
@@ -1020,16 +1046,17 @@
       } else {
         sfx.wrong();
         state.combo = 0;
-        state.hearts = Math.max(0, state.hearts - 1);
+        const failed = loseHeart();
         const card = document.getElementById('s1-card');
         card.classList.add('anim-shake');
 
         openFeedback({
           isCorrect: false,
           title: '아쉽습니다! 오개념 체크',
-          tag: state.hearts > 0 ? '하트 -1' : 'STAGE 1 종료',
+          tag: failed ? '하트를 모두 잃었어요' : '하트 -1',
           desc: item.explain,
-          onClose: advanceStage1
+          btnText: failed ? 'STAGE 1 다시 도전 🔄' : undefined,
+          onClose: failed ? () => retryStage(1) : advanceStage1
         });
       }
       updateHUD();
@@ -1037,7 +1064,7 @@
 
     function advanceStage1() {
       state.s1Index++;
-      if (state.s1Index >= STAGE1_DATA.length || state.hearts === 0) {
+      if (state.s1Index >= STAGE1_DATA.length) {
         clearS1Timer();
         sfx.levelUp();
         startStage2();
@@ -1080,7 +1107,7 @@
     /* ---------- STAGE 2: 수업 단계별 AI 도구 매칭 스튜디오 ---------- */
     function startStage2() {
       clearS1Timer();
-      state.hearts = Math.max(1, state.hearts); // Keep playable into next stage
+      beginStage();
       showScreen('stage2');
       renderStage2Question();
       updateHUD();
@@ -1140,12 +1167,14 @@
       } else {
         sfx.wrong();
         state.combo = 0;
+        const failed = loseHeart();
         openFeedback({
           isCorrect: false,
           title: `정답은 '${q.answer}'입니다`,
-          tag: '학습 포인트 확인',
+          tag: failed ? '하트를 모두 잃었어요' : '하트 -1',
           desc: q.effect,
-          onClose: advanceStage2
+          btnText: failed ? 'STAGE 2 다시 도전 🔄' : undefined,
+          onClose: failed ? () => retryStage(2) : advanceStage2
         });
       }
       updateHUD();
@@ -1164,6 +1193,7 @@
 
     /* ---------- STAGE 3: AI 윤리·저작권 가디언즈 ---------- */
     function startStage3() {
+      beginStage();
       showScreen('stage3');
       renderStage3Question();
       updateHUD();
@@ -1200,13 +1230,14 @@
       } else {
         sfx.wrong();
         state.combo = 0;
+        const failed = loseHeart();
         openFeedback({
           isCorrect: false,
           title: `정답은 '${q.answer ? 'O' : 'X'}'입니다`,
-          tag: '윤리 점검 포인트',
+          tag: failed ? '하트를 모두 잃었어요' : '하트 -1',
           desc: q.explain,
-          btnText: state.s3Index === STAGE3_DATA.length - 1 ? '결과 및 인증서 보기 🏆' : '다음 시나리오 ➔',
-          onClose: advanceStage3
+          btnText: failed ? 'STAGE 3 다시 도전 🔄' : state.s3Index === STAGE3_DATA.length - 1 ? '결과 및 인증서 보기 🏆' : '다음 시나리오 ➔',
+          onClose: failed ? () => retryStage(3) : advanceStage3
         });
       }
       updateHUD();
